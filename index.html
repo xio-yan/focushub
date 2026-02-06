@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>FocusHub｜離線小工具面板</title>
+<style>
+:root{--bg:#0b1020;--card:#111a33;--card2:#0f1730;--text:#eaf0ff;--muted:#a8b3d6;--line:rgba(255,255,255,.12);--shadow:0 18px 50px rgba(0,0,0,.35);--r:18px;--r2:14px;--pad:16px;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b;--info:#60a5fa;--accent:#8b5cf6;--accent2:#22d3ee;--chip:rgba(255,255,255,.10);--chip2:rgba(0,0,0,.25);--focus:0 0 0 4px rgba(139,92,246,.35)}
+[data-theme="light"]{--bg:#f7f8ff;--card:#ffffff;--card2:#f2f4ff;--text:#0b1020;--muted:#5b647a;--line:rgba(10,15,35,.12);--shadow:0 18px 50px rgba(5,10,20,.12);--chip:rgba(20,30,60,.08);--chip2:rgba(20,30,60,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC","PingFang TC","Heiti TC",sans-serif;background:radial-gradient(1100px 700px at 18% 12%,rgba(139,92,246,.22),transparent 60%),radial-gradient(900px 650px at 85% 20%,rgba(34,211,238,.20),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg));color:var(--text);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+input,textarea,select{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;outline:none}
+[data-theme="light"] input,[data-theme="light"] textarea,[data-theme="light"] select{background:rgba(20,30,60,.03)}
+input:focus,textarea:focus,select:focus,button:focus{box-shadow:var(--focus)}
+::placeholder{color:rgba(168,179,214,.75)}
+[data-theme="light"] ::placeholder{color:rgba(90,100,120,.75)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}
+.logo{width:42px;height:42px;border-radius:14px;background:conic-gradient(from 200deg,var(--accent),var(--accent2),var(--accent));display:grid;place-items:center;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.logo svg{filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.brand h1{font-size:16px;margin:0;letter-spacing:.3px}
+.brand p{margin:2px 0 0 0;font-size:12px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:10px 12px}
+.search svg{opacity:.85}
+.search input{border:none;background:transparent;padding:0;flex:1;min-width:0;box-shadow:none}
+.pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:transform .15s ease,background .2s ease}
+.pill:active{transform:translateY(1px) scale(.98)}
+.pill b{font-size:12px}
+.pill span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:14px;margin-top:14px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));box-shadow:var(--shadow);overflow:hidden}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(0,0,0,.12),transparent)}
+[data-theme="light"] .head{background:linear-gradient(180deg,rgba(20,30,60,.05),transparent)}
+.head h2{margin:0;font-size:14px;letter-spacing:.2px}
+.head .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.chip i{width:8px;height:8px;border-radius:99px;background:var(--info);display:inline-block}
+.body{padding:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > *{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:transform .15s ease,background .2s ease}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn.primary{background:linear-gradient(135deg,rgba(139,92,246,.50),rgba(34,211,238,.35));border-color:rgba(255,255,255,.18)}
+.btn.danger{background:linear-gradient(135deg,rgba(239,68,68,.40),rgba(245,158,11,.24));border-color:rgba(255,255,255,.18)}
+.btn.good{background:linear-gradient(135deg,rgba(34,197,94,.42),rgba(34,211,238,.22));border-color:rgba(255,255,255,.18)}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);background:rgba(0,0,0,.15);padding:3px 7px;border-radius:10px}
+[data-theme="light"] .kbd{background:rgba(20,30,60,.06)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.split{grid-template-columns:1fr}}
+.huge{font-size:36px;letter-spacing:.5px;margin:0}
+.sub{margin:6px 0 0 0;color:var(--muted);font-size:13px}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px 10px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04)}
+.item .box{width:18px;height:18px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;margin-top:2px;flex:0 0 auto;background:rgba(0,0,0,.10)}
+[data-theme="light"] .item .box{background:rgba(20,30,60,.05)}
+.item .box svg{opacity:0}
+.item.done{opacity:.78}
+.item.done .box{background:rgba(34,197,94,.20);border-color:rgba(34,197,94,.35)}
+.item.done .box svg{opacity:1}
+.item .content{flex:1;min-width:0}
+.item .title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.item .title b{font-size:13px}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+.badge.good{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.28);color:var(--text)}
+.badge.warn{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.28);color:var(--text)}
+.badge.bad{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.28);color:var(--text)}
+.small{font-size:12px;color:var(--muted);line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.stat{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04);padding:12px}
+.stat b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.stat strong{display:block;font-size:18px;margin-top:6px}
+.progress{height:10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.18);overflow:hidden}
+[data-theme="light"] .progress{background:rgba(20,30,60,.06)}
+.progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.notearea{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:860px){.notearea{grid-template-columns:1fr}}
+.editor{display:flex;flex-direction:column;gap:10px}
+textarea{min-height:220px;resize:vertical;line-height:1.5}
+.preview{border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04);padding:12px;min-height:220px;overflow:auto}
+.preview h3{margin:0 0 8px 0;font-size:14px}
+.preview p{margin:0 0 8px 0;color:var(--muted);line-height:1.6}
+.preview ul{margin:0 0 8px 18px;color:var(--muted);line-height:1.6}
+.preview code{padding:2px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--text)}
+[data-theme="light"] .preview code{background:rgba(20,30,60,.06)}
+.ledger{display:flex;flex-direction:column;gap:10px}
+.table{width:100%;border-collapse:separate;border-spacing:0 8px}
+.table th{font-size:11px;color:var(--muted);font-weight:650;text-align:left;padding:0 10px}
+.table td{padding:10px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.04);font-size:12px}
+.table td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+.table td:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+.money{font-variant-numeric:tabular-nums}
+.toastwrap{position:fixed;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:50}
+.toast{pointer-events:auto;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);padding:12px 12px;box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:10px}
+[data-theme="light"] .toast{background:rgba(255,255,255,.78)}
+.toast i{width:10px;height:10px;border-radius:99px;background:var(--info);display:inline-block;margin-top:4px}
+.toast b{display:block;font-size:12px}
+.toast span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+.modal[open]{display:flex}
+.panel{width:min(760px,100%);border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:var(--shadow);overflow:hidden}
+.panel .body{display:flex;flex-direction:column;gap:12px}
+.panel .foot{padding:14px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.picker{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:38px;height:38px;border-radius:14px;border:1px solid var(--line);background:conic-gradient(from 200deg,var(--a),var(--b),var(--a));box-shadow:0 14px 32px rgba(0,0,0,.22)}
+.swatch[aria-pressed="true"]{outline:2px solid rgba(255,255,255,.25);box-shadow:0 0 0 4px rgba(139,92,246,.25),0 14px 32px rgba(0,0,0,.22)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-theme="dark">
+<header class="topbar">
+<div class="brand">
+<div class="logo" role="img" aria-label="FocusHub Logo">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>
+</div>
+<div>
+<h1>FocusHub</h1>
+<p id="subtitle">離線也能用：待辦｜番茄鐘｜筆記｜收支</p>
+</div>
+</div>
+<div class="tools">
+<div class="search" role="search" aria-label="全域搜尋">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+<path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" stroke="currentColor" stroke-width="1.8"/>
+<path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</svg>
+<input id="q" inputmode="search" autocomplete="off" placeholder="搜尋：待辦、筆記、收支（Enter 快速新增）">
+</div>
+</div>
+<div class="pills">
+<button class="pill" id="themeBtn" aria-label="切換主題">
+<b id="themeLabel">深色</b>
+<span>外觀</span>
+</button>
+<button class="pill" id="settingsBtn" aria-label="開啟設定">
+<b>設定</b>
+<span>匯入/匯出</span>
+</button>
+<button class="pill" id="helpBtn" aria-label="顯示快捷鍵">
+<b>快捷鍵</b>
+<span><span class="kbd">/</span> 搜尋</span>
+</button>
+</div>
+</header>
+<main class="grid">
+<section class="col">
+<article class="card" id="cardFocus">
+<div class="head">
+<h2>專注番茄鐘</h2>
+<div class="meta">
+<span class="chip"><i></i><span id="clockNow">--:--</span></span>
+<span class="chip"><i style="background:var(--good)"></i><span id="sessionLabel">待命</span></span>
+</div>
+</div>
+<div class="body">
+<div class="split">
+<div>
+<p class="huge" id="timerText">25:00</p>
+<p class="sub" id="timerSub">選個模式，按開始；結束會提示。</p>
+<div class="row" style="margin-top:10px">
+<button class="btn primary" id="startBtn">開始</button>
+<button class="btn" id="pauseBtn" disabled>暫停</button>
+<button class="btn" id="resetBtn">重設</button>
+<button class="btn good" id="doneBtn">完成一次</button>
+</div>
+<div class="row" style="margin-top:10px">
+<select id="preset">
+<option value="25|5">番茄 25/5</option>
+<option value="50|10">深度 50/10</option>
+<option value="15|3">短衝 15/3</option>
+<option value="90|15">長讀 90/15</option>
+</select>
+<select id="sound">
+<option value="pop">提示音：Pop</option>
+<option value="ding">提示音：Ding</option>
+<option value="chime">提示音：Chime</option>
+<option value="none">靜音</option>
+</select>
+</div>
+</div>
+<div>
+<div class="two">
+<div class="stat">
+<b>今日完成</b>
+<strong id="pomDone">0</strong>
+</div>
+<div class="stat">
+<b>連續天數</b>
+<strong id="streak">0</strong>
+</div>
+</div>
+<div class="hr"></div>
+<div class="stat">
+<b>今日進度</b>
+<strong id="goalText">0 / 6</strong>
+<div class="progress" aria-label="進度條"><div id="goalBar"></div></div>
+</div>
+<div class="row" style="margin-top:10px">
+<input id="goal" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="每日目標(番茄)" aria-label="每日目標">
+<button class="btn" id="saveGoalBtn">保存目標</button>
+<button class="btn" id="notifyBtn">通知</button>
+</div>
+<p class="small" id="notifyHint">通知需要瀏覽器授權；離線也能跳提示。</p>
+</div>
+</div>
+</div>
+</article>
+<article class="card" id="cardTodo">
+<div class="head">
+<h2>待辦清單</h2>
+<div class="meta">
+<span class="chip"><i style="background:var(--warn)"></i><span id="todoMeta">0 筆</span></span>
+<button class="btn" id="clearDoneBtn">清除已完成</button>
+</div>
+</div>
+<div class="body">
+<div class="row">
+<input id="todoText" placeholder="輸入待辦，例如：整理票務系統流程" aria-label="新增待辦內容">
+<input id="todoTag" placeholder="標籤(可選)：學業/專案/生活" aria-label="新增待辦標籤">
+<button class="btn primary" id="addTodoBtn">新增</button>
+</div>
+<div class="row" style="margin-top:10px">
+<select id="todoFilter" aria-label="待辦篩選">
+<option value="all">全部</option>
+<option value="open">未完成</option>
+<option value="done">已完成</option>
+</select>
+<select id="todoSort" aria-label="待辦排序">
+<option value="time_desc">最新在上</option>
+<option value="time_asc">最舊在上</option>
+<option value="tag">依標籤</option>
+</select>
+<button class="btn" id="smartBtn">一鍵拆解</button>
+<span class="kbd">Enter</span>
+<span class="small">新增；點方塊完成；拖曳可排序</span>
+</div>
+<div class="hr"></div>
+<div class="list" id="todoList" aria-label="待辦列表"></div>
+</div>
+</article>
+</section>
+<section class="col">
+<article class="card" id="cardNotes">
+<div class="head">
+<h2>快速筆記（支援簡易 Markdown）</h2>
+<div class="meta">
+<span class="chip"><i style="background:var(--accent2)"></i><span id="noteMeta">自動保存</span></span>
+<button class="btn" id="newNoteBtn">新筆記</button>
+<button class="btn" id="pinNoteBtn">釘選</button>
+</div>
+</div>
+<div class="body">
+<div class="notearea">
+<div class="editor">
+<select id="notePick" aria-label="選擇筆記"></select>
+<input id="noteTitle" placeholder="標題，例如：小琉球行前清單" aria-label="筆記標題">
+<textarea id="noteBody" placeholder="# 標題&#10;- 清單&#10;`code`&#10;*斜體* **粗體**" aria-label="筆記內容"></textarea>
+<div class="row">
+<button class="btn primary" id="saveNoteBtn">立即保存</button>
+<button class="btn danger" id="deleteNoteBtn">刪除</button>
+</div>
+</div>
+<div class="preview" id="preview" aria-label="預覽區"></div>
+</div>
+</div>
+</article>
+<article class="card" id="cardMoney">
+<div class="head">
+<h2>小額收支（可匯出）</h2>
+<div class="meta">
+<span class="chip"><i style="background:var(--good)"></i><span id="balMeta">結餘 0</span></span>
+<button class="btn" id="exportCsvBtn">匯出 CSV</button>
+</div>
+</div>
+<div class="body">
+<div class="row">
+<input id="mDesc" placeholder="項目，例如：早餐" aria-label="收支項目">
+<input id="mAmt" type="number" inputmode="decimal" step="1" placeholder="金額，例如：-60 或 200" aria-label="金額">
+<select id="mCat" aria-label="分類">
+<option value="food">餐飲</option>
+<option value="transport">交通</option>
+<option value="study">學習</option>
+<option value="work">工作</option>
+<option value="other">其他</option>
+</select>
+<button class="btn primary" id="addMoneyBtn">記一筆</button>
+</div>
+<div class="hr"></div>
+<div class="two">
+<div class="stat">
+<b>本週合計</b>
+<strong class="money" id="weekSum">0</strong>
+</div>
+<div class="stat">
+<b>本月合計</b>
+<strong class="money" id="monthSum">0</strong>
+</div>
+</div>
+<div class="hr"></div>
+<div class="ledger">
+<table class="table" aria-label="收支表">
+<thead>
+<tr>
+<th>時間</th>
+<th>項目</th>
+<th>分類</th>
+<th>金額</th>
+</tr>
+</thead>
+<tbody id="moneyRows"></tbody>
+</table>
+</div>
+</div>
+</article>
+</section>
+</main>
+</div>
+<div class="toastwrap" id="toasts" aria-live="polite" aria-atomic="true"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+<div class="panel">
+<div class="head">
+<h2>設定與資料</h2>
+<div class="meta">
+<span class="chip"><i style="background:var(--info)"></i><span id="dataMeta">本機儲存</span></span>
+<button class="btn" id="closeModalBtn">關閉</button>
+</div>
+</div>
+<div class="body">
+<div class="split">
+<div class="stat">
+<b>主題</b>
+<strong id="themeState">dark</strong>
+<p class="small">切換主題不會影響資料。</p>
+</div>
+<div class="stat">
+<b>主色系</b>
+<strong id="accentState">紫→青</strong>
+<div class="picker" id="picker"></div>
+</div>
+</div>
+<div class="stat">
+<b>資料操作</b>
+<strong>匯出 / 匯入 JSON</strong>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="exportJsonBtn">匯出 JSON</button>
+<label class="btn" for="importJson">匯入 JSON</label>
+<input id="importJson" type="file" accept="application/json" style="display:none">
+<button class="btn danger" id="wipeBtn">清空資料</button>
+</div>
+<p class="small" id="warnText">匯入會覆蓋目前資料；清空會不可復原。</p>
+</div>
+</div>
+<div class="foot">
+<button class="btn" id="copySummaryBtn">複製今日摘要</button>
+<button class="btn primary" id="closeModalBtn2">完成</button>
+</div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s)
+const $$=s=>Array.from(document.querySelectorAll(s))
+const app=$("#app")
+const storeKey="focushub_v1"
+const todayKey=()=>new Date().toISOString().slice(0,10)
+const now=()=>Date.now()
+const pad=n=>String(n).padStart(2,"0")
+const fmtHM=d=>pad(d.getHours())+":"+pad(d.getMinutes())
+const fmtDT=t=>{const d=new Date(t);return d.toLocaleString("zh-TW",{hour12:false})}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+const uid=()=>Math.random().toString(16).slice(2)+now().toString(16)
+const jsonParse=(s,f)=>{try{return JSON.parse(s)}catch{return f}}
+const save=(data)=>localStorage.setItem(storeKey,JSON.stringify(data))
+const load=()=>jsonParse(localStorage.getItem(storeKey),null)
+const toMoney=n=>{const x=Math.round(Number(n||0));return x.toLocaleString("zh-TW")}
+const weekId=()=>{const d=new Date();const tmp=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=tmp.getUTCDay()||7;tmp.setUTCDate(tmp.getUTCDate()+4-day);const y=tmp.getUTCFullYear();const yStart=new Date(Date.UTC(y,0,1));const w=Math.ceil((((tmp-yStart)/86400000)+1)/7);return y+"-W"+pad(w)}
+const monthId=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)}
+const beep=(type)=>{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();const g=ctx.createGain();o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime;const seq=type==="ding"?[[880,.08],[1320,.08],[880,.12]]:type==="chime"?[[523.25,.10],[659.25,.10],[783.99,.18]]:[[660,.06],[990,.06],[660,.10]];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);seq.forEach((p,i)=>{o.frequency.setValueAtTime(p[0],t+i*.12);g.gain.setValueAtTime(.22,t+i*.12);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+p[1])});o.start(t);o.stop(t+.6)}
+const toast=(title,detail,kind="info")=>{const wrap=$("#toasts");const el=document.createElement("div");el.className="toast";const dot=document.createElement("i");dot.style.background=kind==="good"?"var(--good)":kind==="warn"?"var(--warn)":kind==="bad"?"var(--bad)":"var(--info)";const box=document.createElement("div");const b=document.createElement("b");b.textContent=title;const s=document.createElement("span");s.textContent=detail;box.appendChild(b);box.appendChild(s);el.appendChild(dot);el.appendChild(box);wrap.appendChild(el);setTimeout(()=>{el.style.opacity="0";el.style.transform="translateY(6px)";el.style.transition="opacity .22s ease,transform .22s ease"},2600);setTimeout(()=>el.remove(),3100)}
+let state=load()||{theme:"dark",accent:"violet_cyan",goal:6,pomos:{},streak:{last:null,days:0},timer:{mode:"focus",focusMin:25,breakMin:5,remainMs:25*60*1000,running:false,startedAt:0,pausedAt:0},todos:[],notes:[],notePinned:null,money:[]}
+const accents={violet_cyan:{a:"#8b5cf6",b:"#22d3ee",label:"紫→青"},emerald_blue:{a:"#22c55e",b:"#60a5fa",label:"綠→藍"},rose_orange:{a:"#fb7185",b:"#fb923c",label:"粉→橘"},amber_lime:{a:"#f59e0b",b:"#a3e635",label:"橙→萊姆"},indigo_pink:{a:"#6366f1",b:"#f472b6",label:"靛→粉"}}
+const applyTheme=()=>{app.setAttribute("data-theme",state.theme);$("#themeLabel").textContent=state.theme==="dark"?"深色":"淺色";$("#themeState").textContent=state.theme;document.documentElement.style.colorScheme=state.theme==="dark"?"dark":"light"}
+const applyAccent=()=>{const c=accents[state.accent]||accents.violet_cyan;app.style.setProperty("--accent",c.a);app.style.setProperty("--accent2",c.b);$("#accentState").textContent=c.label}
+const ensureNote=()=>{if(!state.notes.length){const id=uid();state.notes.push({id,title:"我的第一則筆記",body:"# 歡迎使用 FocusHub\n- /：聚焦搜尋\n- Enter：快速新增待辦\n- 番茄鐘完成會累計今日進度\n\n`#` 標題、`-` 清單、`**粗體**`、`*斜體*`、`` `code` ``\n",pin:true,ts:now(),edit:now()});state.notePinned=id}}
+const sortedTodos=()=>{const f=$("#todoFilter").value;let arr=[...state.todos];if(f==="open")arr=arr.filter(x=>!x.done);if(f==="done")arr=arr.filter(x=>x.done);const s=$("#todoSort").value;if(s==="time_desc")arr.sort((a,b)=>b.ts-a.ts);if(s==="time_asc")arr.sort((a,b)=>a.ts-b.ts);if(s==="tag")arr.sort((a,b)=>(a.tag||"").localeCompare(b.tag||"","zh-Hant")+((b.ts-a.ts)/1e15));return arr}
+const renderTodos=()=>{const q=$("#q").value.trim().toLowerCase();const list=$("#todoList");list.innerHTML="";const arr=sortedTodos().filter(x=>{if(!q)return true;return (x.text||"").toLowerCase().includes(q)||(x.tag||"").toLowerCase().includes(q)});$("#todoMeta").textContent=arr.length+" 筆";arr.forEach((t,idx)=>{const el=document.createElement("div");el.className="item"+(t.done?" done":"");el.draggable=true;el.dataset.id=t.id;el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",t.id);e.dataTransfer.effectAllowed="move"});el.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move"});el.addEventListener("drop",e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");const to=t.id;if(from&&to&&from!==to){const a=state.todos.findIndex(x=>x.id===from);const b=state.todos.findIndex(x=>x.id===to);const moved=state.todos.splice(a,1)[0];state.todos.splice(b,0,moved);save(state);renderTodos();toast("已排序","已將待辦重新排列","info")}});const box=document.createElement("button");box.className="box";box.type="button";box.setAttribute("aria-label","切換完成狀態");box.addEventListener("click",()=>{t.done=!t.done;t.doneAt=t.done?now():0;save(state);renderTodos();renderStats();toast(t.done?"完成":"取消完成",t.text,t.done?"good":"warn")});const tick=document.createElementNS("http://www.w3.org/2000/svg","svg");tick.setAttribute("width","14");tick.setAttribute("height","14");tick.setAttribute("viewBox","0 0 24 24");tick.innerHTML='<path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';box.appendChild(tick);const content=document.createElement("div");content.className="content";const title=document.createElement("div");title.className="title";const b=document.createElement("b");b.textContent=t.text;title.appendChild(b);if(t.tag){const tag=document.createElement("span");tag.className="tag";tag.textContent="#"+t.tag;title.appendChild(tag)}const due=computeDueBadge(t);if(due){title.appendChild(due)}const meta=document.createElement("div");meta.className="small";meta.textContent=fmtDT(t.ts)+(t.done?(" · 完成於 "+fmtDT(t.doneAt)):"");content.appendChild(title);content.appendChild(meta);const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="8px";const edit=document.createElement("button");edit.className="btn";edit.textContent="編輯";edit.addEventListener("click",()=>editTodo(t.id));const del=document.createElement("button");del.className="btn danger";del.textContent="刪除";del.addEventListener("click",()=>{state.todos=state.todos.filter(x=>x.id!==t.id);save(state);renderTodos();renderStats();toast("已刪除","待辦已移除","bad")});actions.appendChild(edit);actions.appendChild(del);el.appendChild(box);el.appendChild(content);el.appendChild(actions);list.appendChild(el)});if(!arr.length){const empty=document.createElement("div");empty.className="small";empty.textContent="目前沒有符合的待辦；輸入內容後按新增或 Enter。";list.appendChild(empty)}}
+const parseDue=(text)=>{const m=text.match(/@(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?/);if(!m)return null;const d=m[1];const tm=m[2]||"23:59";const iso=d+"T"+tm+":00";const t=Date.parse(iso);return Number.isFinite(t)?t:null}
+const computeDueBadge=(t)=>{const due=t.due||parseDue(t.text);if(!due)return null;t.due=due;const ms=due-now();const badge=document.createElement("span");badge.className="badge";const hh=3600000;const dd=86400000;const abs=Math.abs(ms);const n=abs>=dd?Math.round(abs/dd):Math.round(abs/hh);const unit=abs>=dd?"天":"小時";badge.textContent=(ms>=0?"剩 ":"逾期 ")+n+unit;if(ms<0)badge.classList.add("bad");else if(ms<6*hh)badge.classList.add("warn");else badge.classList.add("good");return badge}
+const editTodo=(id)=>{const t=state.todos.find(x=>x.id===id);if(!t)return;$("#todoText").value=t.text;$("#todoTag").value=t.tag||"";$("#todoText").focus();$("#addTodoBtn").textContent="更新";$("#addTodoBtn").dataset.editing=id}
+const addOrUpdateTodo=()=>{const text=$("#todoText").value.trim();const tag=$("#todoTag").value.trim();if(!text){toast("缺少內容","請輸入待辦內容","warn");return}const editing=$("#addTodoBtn").dataset.editing;if(editing){const t=state.todos.find(x=>x.id===editing);if(t){t.text=text;t.tag=tag;t.edit=now();t.due=parseDue(text)||t.due;save(state);renderTodos();renderStats();toast("已更新",text,"good")}$("#addTodoBtn").textContent="新增";delete $("#addTodoBtn").dataset.editing}else{state.todos.unshift({id:uid(),text,tag,ts:now(),edit:0,done:false,doneAt:0,due:parseDue(text)||0});save(state);renderTodos();renderStats();toast("已新增",text,"info")}$("#todoText").value="";$("#todoTag").value=""}
+const smartDecompose=()=>{const text=$("#todoText").value.trim();if(!text){toast("需要一句目標","先在待辦輸入框寫一個大目標","warn");return}const parts=decomposeText(text);parts.forEach(p=>state.todos.unshift({id:uid(),text:p,tag:"拆解",ts:now(),edit:0,done:false,doneAt:0,due:parseDue(p)||0}));save(state);renderTodos();renderStats();toast("已拆解",parts.length+" 個子任務已加入","#22d3ee"?"info":"info")}
+const decomposeText=(s)=>{const base=s.replace(/\s+/g," ").trim();const verbs=["列出需求","建立資料表/欄位","畫流程圖","做最小可用版本","測試與修正","打包與備份"];const specials=[];if(base.includes("報表")||base.includes("Excel"))specials.push("設計匯出格式與欄位對應");if(base.includes("App Script")||base.includes("GAS"))specials.push("部署 Web App 與權限設定");if(base.includes("POS")||base.includes("點餐"))specials.push("定義桌號/訂單/付款狀態");if(base.includes("Unity"))specials.push("切場景與資料保存規劃");const out=[...specials,...verbs].map(v=>base+"："+v);return out.slice(0,8)}
+const renderClock=()=>{$("#clockNow").textContent=fmtHM(new Date())}
+let tickTimer=null
+const setTimerFromPreset=()=>{const [f,b]=String($("#preset").value).split("|").map(Number);state.timer.focusMin=f;state.timer.breakMin=b;if(state.timer.mode==="focus")state.timer.remainMs=f*60*1000;else state.timer.remainMs=b*60*1000;save(state);renderTimer()}
+const renderTimer=()=>{const ms=state.timer.remainMs;const total=state.timer.mode==="focus"?state.timer.focusMin*60*1000:state.timer.breakMin*60*1000;const m=Math.floor(ms/60000);const s=Math.floor((ms%60000)/1000);$("#timerText").textContent=pad(m)+":"+pad(s);const modeName=state.timer.mode==="focus"?"專注":"休息";$("#sessionLabel").textContent=modeName+(state.timer.running?"中":"");$("#timerSub").textContent=state.timer.mode==="focus"?"專注時段：把手機放旁邊，完成後自動切換休息。":"休息時段：伸展喝水，結束後自動回到專注。";$("#startBtn").disabled=state.timer.running;$("#pauseBtn").disabled=!state.timer.running;$("#pauseBtn").textContent=state.timer.running?"暫停":"暫停";const pct=clamp(((total-ms)/total)*100,0,100);$("#goalBar").style.width=String(pct).slice(0,6)+"%"}
+const stepTimer=()=>{if(!state.timer.running)return;const t=now();const elapsed=t-state.timer.startedAt;const remain=Math.max(0,state.timer.baseMs-elapsed);state.timer.remainMs=remain;if(remain<=0){finishTimer();return}renderTimer()}
+const startTimer=()=>{if(state.timer.running)return;state.timer.running=true;state.timer.startedAt=now();state.timer.baseMs=state.timer.remainMs;save(state);renderTimer();toast("開始計時",state.timer.mode==="focus"?"專注開始":"休息開始","info")}
+const pauseTimer=()=>{if(!state.timer.running)return;state.timer.running=false;const elapsed=now()-state.timer.startedAt;state.timer.remainMs=Math.max(0,state.timer.baseMs-elapsed);state.timer.startedAt=0;state.timer.baseMs=state.timer.remainMs;save(state);renderTimer();toast("已暫停","保留剩餘時間","warn")}
+const resetTimer=()=>{state.timer.running=false;state.timer.startedAt=0;state.timer.baseMs=0;state.timer.remainMs=(state.timer.mode==="focus"?state.timer.focusMin:state.timer.breakMin)*60*1000;save(state);renderTimer();toast("已重設","回到本段預設時間","info")}
+const finishTimer=()=>{state.timer.running=false;state.timer.startedAt=0;state.timer.baseMs=0;state.timer.remainMs=0;save(state);renderTimer();const snd=$("#sound").value;if(snd!=="none")beep(snd);const mode=state.timer.mode;if(mode==="focus"){incrementPomodoro(1);state.timer.mode="break";state.timer.remainMs=state.timer.breakMin*60*1000;save(state);renderStats();renderTimer();pushNotify("FocusHub","專注完成！進入休息 "+state.timer.breakMin+" 分鐘");toast("專注完成","自動切換休息","good")}else{state.timer.mode="focus";state.timer.remainMs=state.timer.focusMin*60*1000;save(state);renderTimer();pushNotify("FocusHub","休息結束！回到專注 "+state.timer.focusMin+" 分鐘");toast("休息結束","回到專注","info")}}
+const incrementPomodoro=(n)=>{const k=todayKey();state.pomos[k]=(state.pomos[k]||0)+n;save(state)}
+const updateStreak=()=>{const k=todayKey();if(state.pomos[k]>0){if(state.streak.last===k)return;const last=state.streak.last?Date.parse(state.streak.last):0;const today=Date.parse(k);const diff=Math.round((today-last)/86400000);state.streak.days=diff===1?state.streak.days+1:1;state.streak.last=k;save(state)}}
+const renderStats=()=>{const k=todayKey();const done=state.pomos[k]||0;updateStreak();$("#pomDone").textContent=String(done);$("#streak").textContent=String(state.streak.days||0);$("#goalText").textContent=done+" / "+state.goal;$("#goalBar").style.width=clamp((done/Math.max(1,state.goal))*100,0,100).toFixed(1)+"%";$("#balMeta").textContent="結餘 "+toMoney(balance())}
+const balance=()=>state.money.reduce((a,x)=>a+Number(x.amt||0),0)
+const pushNotify=async(title,body)=>{if(!("Notification" in window))return;const perm=Notification.permission;if(perm==="granted"){new Notification(title,{body,tag:"focushub"});return}if(perm==="default"){const p=await Notification.requestPermission();if(p==="granted")new Notification(title,{body,tag:"focushub"})}}
+const renderNotesPick=()=>{const pick=$("#notePick");pick.innerHTML="";const q=$("#q").value.trim().toLowerCase();const arr=[...state.notes].sort((a,b)=>((b.pin?1:0)-(a.pin?1:0))||(b.edit-a.edit));arr.filter(n=>!q||n.title.toLowerCase().includes(q)||n.body.toLowerCase().includes(q)).forEach(n=>{const o=document.createElement("option");o.value=n.id;o.textContent=(n.pin?"📌 ":"")+n.title;pick.appendChild(o)});if(!pick.value&&pick.options.length)pick.value=pick.options[0].value}
+const currentNote=()=>{const id=$("#notePick").value||state.notePinned||state.notes[0]?.id;return state.notes.find(n=>n.id===id)||state.notes[0]}
+const loadNoteToEditor=()=>{const n=currentNote();if(!n)return;$("#notePick").value=n.id;$("#noteTitle").value=n.title;$("#noteBody").value=n.body;$("#noteMeta").textContent="上次編輯 "+new Date(n.edit).toLocaleString("zh-TW",{hour12:false});$("#pinNoteBtn").textContent=n.pin?"取消釘選":"釘選";renderPreview()}
+const renderPreview=()=>{const n={title:$("#noteTitle").value,body:$("#noteBody").value};const el=$("#preview");el.innerHTML="";const h=document.createElement("h3");h.textContent=n.title||"未命名筆記";el.appendChild(h);const blocks=toBlocks(n.body||"");blocks.forEach(b=>el.appendChild(b))}
+const toBlocks=(txt)=>{const lines=String(txt).replace(/\r/g,"").split("\n");const out=[];let ul=null;lines.forEach(line=>{const raw=line.trim();if(!raw){ul=null;return}if(raw.startsWith("#")){ul=null;const level=Math.min(3,raw.match(/^#+/)[0].length);const t=raw.replace(/^#+\s*/,"");const h=document.createElement(level===1?"h3":level===2?"h4":"h5");h.textContent=t;h.style.margin="10px 0 8px 0";h.style.fontSize=level===1?"15px":level===2?"14px":"13px";out.push(h);return}if(raw.startsWith("- ")){const li=document.createElement("li");li.appendChild(inlineFormat(raw.slice(2)));if(!ul){ul=document.createElement("ul");ul.style.margin="0 0 8px 18px";ul.style.padding="0";out.push(ul)}ul.appendChild(li);return}ul=null;const p=document.createElement("p");p.appendChild(inlineFormat(raw));out.push(p)});if(!out.length){const p=document.createElement("p");p.textContent="在左邊輸入內容，右邊會即時預覽。";out.push(p)}return out}
+const inlineFormat=(s)=>{const frag=document.createDocumentFragment();const parts=String(s).split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).filter(Boolean);parts.forEach(part=>{if(part.startsWith("**")&&part.endsWith("**")){const b=document.createElement("b");b.textContent=part.slice(2,-2);frag.appendChild(b);return}if(part.startsWith("*")&&part.endsWith("*")){const i=document.createElement("i");i.textContent=part.slice(1,-1);frag.appendChild(i);return}if(part.startsWith("`")&&part.endsWith("`")){const c=document.createElement("code");c.textContent=part.slice(1,-1);frag.appendChild(c);return}frag.appendChild(document.createTextNode(part))});return frag}
+const saveNote=()=>{const n=currentNote();if(!n)return;const title=$("#noteTitle").value.trim()||"未命名筆記";const body=$("#noteBody").value;const idx=state.notes.findIndex(x=>x.id===n.id);state.notes[idx]={...n,title,body,edit:now()};if(state.notePinned===n.id)state.notePinned=n.id;save(state);renderNotesPick();loadNoteToEditor();toast("已保存",title,"good")}
+const newNote=()=>{const id=uid();state.notes.unshift({id,title:"新筆記 "+new Date().toLocaleString("zh-TW",{hour12:false}),body:"",pin:false,ts:now(),edit:now()});save(state);renderNotesPick();$("#notePick").value=id;loadNoteToEditor();toast("建立筆記","開始輸入內容","info")}
+const deleteNote=()=>{const n=currentNote();if(!n)return;state.notes=state.notes.filter(x=>x.id!==n.id);if(state.notePinned===n.id)state.notePinned=null;save(state);renderNotesPick();loadNoteToEditor();toast("已刪除","筆記已移除","bad")}
+const togglePin=()=>{const n=currentNote();if(!n)return;const idx=state.notes.findIndex(x=>x.id===n.id);state.notes[idx].pin=!state.notes[idx].pin;if(state.notes[idx].pin)state.notePinned=n.id;save(state);renderNotesPick();loadNoteToEditor();toast(state.notes[idx].pin?"已釘選":"已取消釘選",state.notes[idx].title,"info")}
+const addMoney=()=>{const desc=$("#mDesc").value.trim();const amt=Number($("#mAmt").value);const cat=$("#mCat").value;if(!desc||!Number.isFinite(amt)||amt===0){toast("格式不對","需要項目與非零金額","warn");return}state.money.unshift({id:uid(),ts:now(),desc,cat,amt});save(state);$("#mDesc").value="";$("#mAmt").value="";renderMoney();renderStats();toast("已記錄",desc+" "+toMoney(amt),"good")}
+const renderMoney=()=>{const q=$("#q").value.trim().toLowerCase();const body=$("#moneyRows");body.innerHTML="";const arr=state.money.filter(x=>!q||x.desc.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q));arr.slice(0,30).forEach(x=>{const tr=document.createElement("tr");const td1=document.createElement("td");td1.textContent=new Date(x.ts).toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});const td2=document.createElement("td");td2.textContent=x.desc;const td3=document.createElement("td");td3.textContent=catName(x.cat);const td4=document.createElement("td");td4.className="money";td4.textContent=(x.amt>0?"+":"")+toMoney(x.amt);td4.style.color=x.amt>0?"var(--good)":x.amt<0?"var(--bad)":"var(--muted)";tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);tr.appendChild(td4);tr.addEventListener("click",()=>{state.money=state.money.filter(m=>m.id!==x.id);save(state);renderMoney();renderStats();toast("已刪除","收支紀錄已移除","bad")});body.appendChild(tr)});const week=weekId();const month=monthId();$("#weekSum").textContent=toMoney(sumByBucket("week",week));$("#monthSum").textContent=toMoney(sumByBucket("month",month));$("#balMeta").textContent="結餘 "+toMoney(balance())}
+const catName=c=>({food:"餐飲",transport:"交通",study:"學習",work:"工作",other:"其他"}[c]||"其他")
+const sumByBucket=(type,id)=>{const d=new Date();const start=type==="week"?startOfWeek(d):startOfMonth(d);return state.money.filter(x=>x.ts>=start).reduce((a,x)=>a+Number(x.amt||0),0)}
+const startOfWeek=(d)=>{const x=new Date(d);const day=(x.getDay()+6)%7;x.setHours(0,0,0,0);x.setDate(x.getDate()-day);return x.getTime()}
+const startOfMonth=(d)=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(1);return x.getTime()}
+const exportCsv=()=>{const rows=[["time","desc","cat","amt"],...state.money.map(x=>[new Date(x.ts).toISOString(),x.desc,x.cat,String(x.amt)])];const csv=rows.map(r=>r.map(v=>String(v).replaceAll('"','""')).map(v=>`"${v}"`).join(",")).join("\n");downloadText("focushub_money.csv",csv,"text/csv;charset=utf-8")}
+const exportJson=()=>{downloadText("focushub_backup.json",JSON.stringify(state,null,2),"application/json;charset=utf-8")}
+const downloadText=(name,text,type)=>{const blob=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
+const importJsonFile=async(file)=>{const txt=await file.text();const data=jsonParse(txt,null);if(!data||typeof data!=="object"){toast("匯入失敗","JSON 格式不正確","bad");return}state={...state,...data};save(state);boot();toast("匯入完成","資料已套用","good")}
+const wipe=()=>{state={theme:state.theme,accent:state.accent,goal:6,pomos:{},streak:{last:null,days:0},timer:{mode:"focus",focusMin:25,breakMin:5,remainMs:25*60*1000,running:false,startedAt:0,pausedAt:0},todos:[],notes:[],notePinned:null,money:[]};save(state);boot();toast("已清空","資料已重置","warn")}
+const openModal=()=>{$("#modal").setAttribute("open","");$("#dataMeta").textContent="資料大小 "+toMoney(localStorage.getItem(storeKey)?.length||0)+" bytes"}
+const closeModal=()=>{$("#modal").removeAttribute("open")}
+const copySummary=async()=>{const k=todayKey();const done=state.pomos[k]||0;const open=state.todos.filter(x=>!x.done).length;const bal=balance();const n=currentNote();const text=["今日摘要 "+k,"番茄完成："+done+" / "+state.goal,"未完成待辦："+open,"收支結餘："+toMoney(bal),"置頂筆記："+(n?.title||"無")].join("\n");await navigator.clipboard.writeText(text);toast("已複製","可貼到 Line/記事本","good")}
+const buildPicker=()=>{const box=$("#picker");box.innerHTML="";Object.entries(accents).forEach(([k,v])=>{const b=document.createElement("button");b.className="swatch";b.style.setProperty("--a",v.a);b.style.setProperty("--b",v.b);b.setAttribute("aria-pressed",String(k===state.accent));b.addEventListener("click",()=>{state.accent=k;save(state);applyAccent();buildPicker();toast("已套用主色","主色系："+v.label,"info")});box.appendChild(b)})}
+const handleSearch=()=>{renderTodos();renderNotesPick();renderMoney();if($("#modal").hasAttribute("open"))$("#dataMeta").textContent="本機儲存 · "+toMoney(localStorage.getItem(storeKey)?.length||0)+" bytes"}
+const quickAddFromSearch=()=>{const q=$("#q").value.trim();if(!q)return;state.todos.unshift({id:uid(),text:q,tag:"快速新增",ts:now(),edit:0,done:false,doneAt:0,due:parseDue(q)||0});$("#q").value="";save(state);renderTodos();renderStats();toast("已快速新增",q,"info")}
+const setGoal=()=>{const g=Number($("#goal").value);if(!Number.isFinite(g)||g<1){toast("目標不合理","請輸入 >= 1","warn");return}state.goal=clamp(g,1,50);save(state);renderStats();toast("已保存","每日目標："+state.goal,"good")}
+const toggleTheme=()=>{state.theme=state.theme==="dark"?"light":"dark";save(state);applyTheme();toast("已切換","目前："+(state.theme==="dark"?"深色":"淺色"),"info")}
+const requestNotify=async()=>{if(!("Notification" in window)){toast("不支援通知","此瀏覽器不支援 Notification API","bad");return}const perm=Notification.permission;if(perm==="granted"){toast("已授權","可以收到計時完成通知","good");return}const p=await Notification.requestPermission();toast("通知權限",p==="granted"?"已允許":"未允許",p==="granted"?"good":"warn")}
+const bind=()=>{$("#themeBtn").addEventListener("click",toggleTheme);$("#settingsBtn").addEventListener("click",openModal);$("#closeModalBtn").addEventListener("click",closeModal);$("#closeModalBtn2").addEventListener("click",closeModal);$("#exportJsonBtn").addEventListener("click",exportJson);$("#wipeBtn").addEventListener("click",wipe);$("#copySummaryBtn").addEventListener("click",copySummary);$("#importJson").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)importJsonFile(f);e.target.value=""});$("#helpBtn").addEventListener("click",()=>toast("快捷鍵","/ 聚焦搜尋｜Enter 快速新增｜Esc 關閉視窗","info"));$("#q").addEventListener("input",handleSearch);$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();quickAddFromSearch()}});$("#todoText").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addOrUpdateTodo()}});$("#addTodoBtn").addEventListener("click",addOrUpdateTodo);$("#todoFilter").addEventListener("change",renderTodos);$("#todoSort").addEventListener("change",renderTodos);$("#clearDoneBtn").addEventListener("click",()=>{const before=state.todos.length;state.todos=state.todos.filter(x=>!x.done);save(state);renderTodos();renderStats();toast("已清除",String(before-state.todos.length)+" 筆已完成","warn")});$("#smartBtn").addEventListener("click",smartDecompose);$("#preset").addEventListener("change",()=>{if(!state.timer.running)setTimerFromPreset()});$("#startBtn").addEventListener("click",startTimer);$("#pauseBtn").addEventListener("click",pauseTimer);$("#resetBtn").addEventListener("click",resetTimer);$("#doneBtn").addEventListener("click",()=>{incrementPomodoro(1);renderStats();toast("手動累計","今日番茄 +1","good")});$("#saveGoalBtn").addEventListener("click",setGoal);$("#notifyBtn").addEventListener("click",requestNotify);$("#notePick").addEventListener("change",loadNoteToEditor);$("#noteTitle").addEventListener("input",renderPreview);$("#noteBody").addEventListener("input",()=>{renderPreview();autoSaveNote()});$("#saveNoteBtn").addEventListener("click",saveNote);$("#newNoteBtn").addEventListener("click",newNote);$("#deleteNoteBtn").addEventListener("click",deleteNote);$("#pinNoteBtn").addEventListener("click",togglePin);$("#addMoneyBtn").addEventListener("click",addMoney);$("#exportCsvBtn").addEventListener("click",exportCsv);document.addEventListener("keydown",e=>{const modalOpen=$("#modal").hasAttribute("open");if(e.key==="/"){e.preventDefault();$("#q").focus()}if(e.key==="Escape"){if(modalOpen)closeModal();$("#q").blur()}if(e.key==="Enter"&&document.activeElement===$("#mAmt"))addMoney()})}
+let autoSaveT=0
+const autoSaveNote=()=>{clearTimeout(autoSaveT);autoSaveT=setTimeout(()=>{const n=currentNote();if(!n)return;const title=$("#noteTitle").value.trim()||"未命名筆記";const body=$("#noteBody").value;const idx=state.notes.findIndex(x=>x.id===n.id);state.notes[idx]={...n,title,body,edit:now()};save(state);$("#noteMeta").textContent="自動保存 "+new Date(state.notes[idx].edit).toLocaleString("zh-TW",{hour12:false})},420)}
+const boot=()=>{ensureNote();applyTheme();applyAccent();buildPicker();$("#goal").value=String(state.goal||6);if(!state.timer.remainMs)state.timer.remainMs=state.timer.focusMin*60*1000;$("#preset").value=String(state.timer.focusMin)+"|"+String(state.timer.breakMin);renderClock();renderTimer();renderStats();renderTodos();renderNotesPick();loadNoteToEditor();renderMoney();$("#subtitle").textContent="離線也能用：待辦 "+state.todos.length+"｜筆記 "+state.notes.length+"｜收支 "+state.money.length}
+bind()
+boot()
+setInterval(renderClock,1000)
+tickTimer=setInterval(stepTimer,250)
+</script>
+</body>
+</html>
